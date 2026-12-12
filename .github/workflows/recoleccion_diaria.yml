@@ -82,6 +82,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
+      actions: read     # consultar los artefactos de esta ejecución
       pages: write      # despliegue del artefacto de Pages
       id-token: write   # token efímero de OIDC exigido por deploy-pages
     environment:
@@ -102,6 +103,29 @@ jobs:
         uses: actions/upload-pages-artifact@v5
         with:
           path: docs
+
+      - name: Esperar a que GitHub muestre el artefacto de Pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          endpoint="repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?name=github-pages"
+          for espera in 0 1 2 4 8 15 30; do
+            sleep "$espera"
+            if gh api "$endpoint" --jq '.artifacts[] | select(.expired == false) | .id' | grep -qE '^[0-9]+ en GitHub Pages
+        id: desplegar
+        uses: actions/deploy-pages@v5
+; then
+              exit 0
+            fi
+            sleep "$espera"
+          done
+          gh api "$endpoint" --jq '.artifacts[] | select(.expired == false) | .id' | grep -qE '^[0-9]+ en GitHub Pages
+        id: desplegar
+        uses: actions/deploy-pages@v5
+ || {
+            echo "::error::GitHub no confirmó la disponibilidad de github-pages en un minuto."
+            exit 1
+          }
 
       - name: Desplegar en GitHub Pages
         id: desplegar
