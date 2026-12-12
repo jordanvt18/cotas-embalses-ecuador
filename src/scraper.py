@@ -30,7 +30,7 @@ import argparse
 import logging
 import sys
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import requests
@@ -250,18 +250,21 @@ def guardar_filas(filas: list[dict]) -> None:
 # Modos de ejecución
 # ---------------------------------------------------------------------------
 def modo_diario() -> None:
-    """Recolecta el mes en curso para los tres embalses y archiva evidencia."""
-    hoy_local = fecha_iso_local(ahora_ecuador())
+    """Recolecta los meses que cubren la última semana y archiva evidencia."""
+    ahora = ahora_ecuador()
+    hoy_local = fecha_iso_local(ahora)
+    desde = fecha_iso_local(ahora - timedelta(days=7))
     mes_actual = f"{hoy_local[:7]}-01"
     filas = []
-    for embalse in EMBALSES:
-        try:
-            obtenidas = cota_diaria_del_mes(mes_actual, embalse)
-            filas.extend(obtenidas)
-            registro.info("%s: %d cotas del mes %s", embalse, len(obtenidas), mes_actual)
-        except Exception as error:  # noqa: BLE001
-            registro.error("Fallo recolectando %s: %s", embalse, error)
-        time.sleep(PAUSA_ENTRE_LLAMADAS)
+    for mes_inicio in meses_entre(desde, hoy_local):
+        for embalse in EMBALSES:
+            try:
+                obtenidas = cota_diaria_del_mes(mes_inicio, embalse)
+                filas.extend(obtenidas)
+                registro.info("%s: %d cotas del mes %s", embalse, len(obtenidas), mes_inicio)
+            except Exception as error:  # noqa: BLE001
+                registro.error("Fallo recolectando %s: %s", embalse, error)
+            time.sleep(PAUSA_ENTRE_LLAMADAS)
     if filas:
         guardar_filas(filas)
     # Evidencia inmutable del día (mejor esfuerzo)
