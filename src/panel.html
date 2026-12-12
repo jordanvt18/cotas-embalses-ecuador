@@ -1,0 +1,173 @@
+<style>
+body{font:16px/1.55 system-ui,sans-serif;background:#f3f7f8;--acento:#006d70;--tinta:#123245}
+header{background:linear-gradient(117deg,#082d40,#0c5259);padding:32px max(5%,calc((100% - 1080px)/2))}
+header h1{font-size:clamp(24px,4vw,38px);letter-spacing:-.035em}
+header .actualizado{color:#b1e6dc}
+main{max-width:1130px}
+section{border-radius:16px;overflow:auto}
+h2{font-size:21px;letter-spacing:-.02em;margin-top:0}
+.panel h2{border:0;margin:0;padding:0}
+.panel{padding:clamp(16px,3vw,32px);box-shadow:0 6px 24px #17344007}
+.controls,.legend,.metrics,.row{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+.controls,.row{justify-content:space-between}
+.panel select,.panel button{background:white;color:#144758;font:inherit;font-weight:600;border:1px solid #bdd1d7;border-radius:9px;padding:8px 12px;cursor:pointer;max-width:100%}
+.panel button[aria-pressed=true]{background:#095961;color:white;border-color:#095961}
+.panel label,.legend,.note,.panel details{font-size:14px;color:#455f70}
+.panel label{display:grid;gap:4px;max-width:100%}
+.metrics{margin:20px 0;gap:8px}
+.metrics div{flex:1 1 160px;background:#f1f8f7;padding:14px;border-radius:10px;font-size:14px}
+.metrics strong{display:block;font-size:24px;font-variant-numeric:tabular-nums}
+.metrics div:nth-child(2){background:#fff6e8}
+#plot{width:100%;display:block;touch-action:pan-y}
+#readout{display:block;background:#eff5f8;padding:8px 12px;border-radius:8px;min-height:40px;font-size:14px}
+.legend i{display:inline-block;width:20px;vertical-align:middle;margin-right:6px;border-top:3px solid #067971}
+.legend .dash{border-top:dashed 3px #b75b12}
+.legend .range{background:#ffdfac;height:11px;border:0}
+.track{margin:6px 0 18px;background:#edf2f5;border-radius:6px;height:20px}
+.track div{background:#067971;border-radius:6px;min-width:1px;height:100%}
+#power{margin:22px 0}
+#power b{font-variant-numeric:tabular-nums}
+#power .track:last-child div{background:#cf7222}
+.panel table{font-variant-numeric:tabular-nums}
+.scr{overflow:auto}
+@media(max-width:600px){main{padding:10px}section{padding:14px;margin:10px 0}.metrics div{flex-basis:125px}.metrics strong{font-size:19px}.panel button{padding:7px}.panel{font-size:14px}.rejilla{grid-template-columns:1fr}}
+</style>
+<section class="panel" id="niveles">
+<div class="controls"><h2>Nivel del agua</h2><div id="names" class="row"></div></div>
+<div class="metrics" id="metrics"></div>
+<div class="controls">
+<div class="legend"><span><i></i>Medición</span><span><i class="dash"></i>Pronóstico</span><span><i class="range"></i>Rango histórico de error</span></div>
+<div class="row">
+<label>Historial<select id="days"><option value="14">14 días</option><option selected value="30">30 días</option><option value="90">90 días</option><option value="365">1 año</option></select></label>
+<label>Pronóstico<select id="horizon"><option value="0">Ocultar</option><option value="3">3 días</option><option selected value="7">7 días</option></select></label>
+</div></div>
+<svg id="plot" height="300" tabindex="0" role="img" aria-label="Evolución de la cota en metros sobre el nivel del mar. Usa las flechas para recorrer los días."></svg>
+<output id="readout"></output>
+<p class="note" id="score"></p>
+<details><summary>Pronóstico diario y método</summary>
+<p>Estimación experimental en metros sobre el nivel del mar. Para cada plazo se elige el menor error absoluto medio entre repetir la última cota, promediar siete días y prolongar el cambio de tres días con una reducción del 20 % por día. La selección usa fechas anteriores al último año. La evaluación simula pronósticos en ese último año, usando solo el pasado en cada fecha.</p>
+<p>La banda suma a la estimación los percentiles 10 y 90 de los errores históricos. La cobertura futura puede variar. No incluye lluvias futuras, caudales previstos ni maniobras de las centrales. No predice cortes de luz.</p>
+<div class="scr"><table><thead><tr><th>Fecha</th><th>Cota (m)</th><th>Rango (m)</th><th>Error medio absoluto (m)</th><th>Método</th></tr></thead><tbody id="pred"></tbody></table></div>
+</details></section>
+<section class="panel" id="electricidad">
+<div class="controls"><h2>Capacidad y demanda eléctrica</h2><label>Territorio<select id="place"><option value="">Ecuador</option></select></label></div>
+<p id="scope" class="note"></p><div id="power" aria-live="polite"></div>
+<p id="context" class="note"></p>
+<p class="note">La potencia efectiva instalada no indica cuánta generación estaba disponible en un momento concreto. La red conecta varias provincias. La diferencia entre las barras no mide reservas ni riesgo de cortes.</p>
+<details><summary>Fuentes y cobertura</summary>
+<p><a href="https://www.cenace.gob.ec/wp-content/uploads/downloads/2026/04/Informe-Anual-2025_Parte-1-1.pdf#page=19">CENACE · Informe anual 2025</a>, sección 1.1.1 e información general. Potencia efectiva a diciembre y máxima demanda anual en bornes de generación.</p>
+<p><a href="https://arconel.gob.ec/wp-content/uploads/downloads/2025/04/Estadistica2024_abr.pdf#page=49">ARCONEL · Estadística 2024</a>, tablas 36 y 118. Potencia por ubicación de las centrales y energía facturada del servicio público de energía eléctrica, sin alumbrado público general. La media se obtiene dividiendo los MWh por las 8.784 horas del año bisiesto. No equivale al pico de demanda. No se verificaron ambas series por cantón.</p>
+</details></section>
+<script>
+(() => {
+const data = __SERIES__;
+const provinces = [["Azuay",2069.09,935.02],
+["Bolívar",8,75.39],
+["Cañar",90.93,200.98],
+["Carchi",6.17,90.85],
+["Chimborazo",16.04,315.03],
+["Cotopaxi",47.07,465.91],
+["El Oro",262.09,1023.7],
+["Esmeraldas",219.22,505.29],
+["Galápagos",32.1,69.99],
+["Guayas",1134.2,8129],
+["Imbabura",104.9,340.19],
+["Loja",88.77,273.04],
+["Los Ríos",96.7,674.35],
+["Manabí",191.01,1606.59],
+["Morona Santiago",157.15,88.78],
+["Napo",1594.76,97.5],
+["Orellana",582.56,146.87],
+["Pastaza",51.24,68.63],
+["Pichincha",353.34,3670.95],
+["Santa Elena",105.03,487.02],
+["Santo Domingo de los Tsáchilas",204,485.83],
+["Sucumbíos",488.49,510.42],
+["Tungurahua",479.56,464.93],
+["Zamora Chinchipe",213,697.64]];
+const el = id => document.getElementById(id);
+const num = x => x.toLocaleString('es-EC',{minimumFractionDigits:2,maximumFractionDigits:2});
+const day = 86400000;
+const date = x => new Date(x).toLocaleDateString('es-EC',{day:'numeric',month:'short',timeZone:'UTC'});
+let active = 'Mazar';
+for(const name of Object.keys(data)){
+  const b = document.createElement('button');
+  b.textContent=name;
+  b.onclick=()=>{active=name;draw()};
+  el('names').append(b);
+}
+function draw(){
+  for(const b of el('names').children) b.setAttribute('aria-pressed',b.textContent===active);
+  const {serie,futuro}=data[active], last=serie.at(-1);
+  const end=Date.parse(last[0]), days=+el('days').value;
+  const hist=serie.filter(p=>Date.parse(p[0])>end-(days*day));
+  const f=futuro.slice(0,+el('horizon').value), target=f.at(-1);
+  const all=hist.concat(f.map(p=>[p.fecha,p.valor]));
+  const prev=serie.find(p=>Date.parse(p[0])===end-7*day);
+  const delta=prev?last[1]-prev[1]:null;
+  const metric=(label,value)=>'<div>'+label+'<strong>'+value+'</strong></div>';
+  el('metrics').innerHTML=metric('Medición · '+date(end),num(last[1])+' m')+
+    (target?metric('Estimación · '+date(target.fecha),num(target.valor)+' m'):'')+
+    metric('Cambio en 7 días',prev?(delta>0?'+':'')+num(delta)+' m':'Sin dato');
+  const svg=el('plot'), w=svg.clientWidth, left=65, right=w-22, top=24, bottom=258;
+  const values=all.map(p=>p[1]).concat(f.flatMap(p=>[p.bajo,p.alto]));
+  const low=Math.min(...values), high=Math.max(...values), pad=Math.max(.1,(high-low)*.09);
+  const first=Date.parse(hist[0][0]), span=Math.max(day,Date.parse(all.at(-1)[0])-first);
+  const X=d=>left+(Date.parse(d)-first)/span*(right-left);
+  const Y=v=>bottom-(v-low+pad)/(high-low+2*pad)*(bottom-top);
+  const point=p=>X(p[0])+','+Y(p[1]);
+  let html='<g fill="#516879" font-size="12">';
+  for(let i=0;i<=4;i++){
+    const v=low-pad+(high-low+2*pad)*i/4,y=Y(v);
+    html+='<path stroke="#dfe9ed" d="M'+left+' '+y+'H'+right+'"/><text x="0" y="'+(y+4)+'">'+num(v)+'</text>';
+  }
+  const ticks=w<510?2:5;
+  for(let i=0;i<=ticks;i++){
+    const x=left+i/ticks*(right-left);
+    html+='<text x="'+x+'" y="284" text-anchor="middle">'+date(first+Math.round(i/ticks*span/day)*day)+'</text>';
+  }
+  html+='</g>';
+  if(f.length){
+    const band=[last,...f.map(p=>[p.fecha,p.alto]),...f.map(p=>[p.fecha,p.bajo]).reverse()];
+    html+='<polygon fill="#ffdfac" opacity=".82" points="'+band.map(point).join(' ')+'"/>';
+    html+='<polyline fill="none" stroke="#b75b12" stroke-dasharray="5 4" stroke-width="2.6" points="'+all.slice(hist.length-1).map(point).join(' ')+'"/>';
+  }
+  const path=hist.map((p,i)=>(!i||Date.parse(p[0])-Date.parse(hist[i-1][0])>day?'M':'L')+point(p)).join(' ');
+  html+='<path fill="none" stroke="#067971" stroke-linejoin="round" stroke-width="2.6" d="'+path+'"/>';
+  svg.innerHTML=html+'<path id="cursor" stroke="#57778a" stroke-dasharray="3 4"/><circle id="dot" r="5" stroke="white" stroke-width="2"/>';
+  let index=hist.length-1;
+  function inspect(i){
+    index=Math.max(0,Math.min(all.length-1,i));
+    const [d,v]=all[index], pred=f[index-hist.length];
+    el('cursor').setAttribute('d','M'+X(d)+' '+top+'V'+bottom);
+    el('dot').setAttribute('cx',X(d)); el('dot').setAttribute('cy',Y(v));
+    el('dot').setAttribute('fill',pred?'#ad5313':'#067971');
+    el('readout').textContent=d+' · '+(pred?'Estimación':'Medición')+' · '+num(v)+' msnm'+(pred?' · Rango '+num(pred.bajo)+' a '+num(pred.alto)+' m':'');
+  }
+  inspect(index);
+  svg.onpointermove=svg.onpointerdown=e=>{
+    const x=e.clientX-svg.getBoundingClientRect().left;
+    inspect(all.reduce((k,p,i)=>Math.abs(X(p[0])-x)<Math.abs(X(all[k][0])-x)?i:k,0));
+  };
+  svg.onkeydown=e=>{if(['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();inspect(index+(e.key==='ArrowRight'?1:-1))}};
+  el('score').textContent=target?'A '+f.length+' días, el error absoluto medio fue de '+num(target.mae)+' m en '+target.n+' pruebas históricas. Repetir la última lectura dio '+num(target.base)+' m.':futuro.length?'Serie observada en metros sobre el nivel del mar.':'Historial insuficiente para estimar.';
+  el('pred').innerHTML=futuro.map(p=>'<tr>'+[p.fecha,num(p.valor),num(p.bajo)+' – '+num(p.alto),num(p.mae),p.modelo].map(t=>'<td>'+t+'</td>').join('')+'</tr>').join('');
+}
+el('days').onchange=el('horizon').onchange=draw;
+new ResizeObserver(draw).observe(el('plot'));
+draw();
+for(const [name] of provinces) el('place').add(new Option(name,name));
+function power(){
+  const p=provinces.find(row=>row[0]===el('place').value);
+  const cap=p?p[1]:7707.31, demand=p?p[2]*1000/8784:5110.08;
+  el('scope').textContent=p?p[0]+' · 2024 · ARCONEL · Referencia anual':'Ecuador · 2025 · CENACE · Referencia anual';
+  function bar(label,v){
+    return '<div class="row"><span>'+label+'</span><b>'+num(v)+' MW</b></div><div class="track"><div style="width:'+100*v/Math.max(cap,demand)+'%"></div></div>';
+  }
+  el('power').innerHTML=bar('Potencia efectiva instalada',cap)+bar(p?'Consumo medio facturado':'Demanda máxima anual',demand);
+  el('context').textContent=p?'Media equivalente a '+num(p[2])+' GWh facturados en 2024. No hay un pico provincial comparable en esta fuente.':'Selecciona una de las 24 provincias para consultar capacidad y consumo medio de 2024.';
+}
+el('place').onchange=power;
+power();
+})();
+</script>

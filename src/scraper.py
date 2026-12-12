@@ -111,10 +111,16 @@ def _llamar_api(endpoint: str, mrid: int, fecha_inicio: str, fecha_fin: str) -> 
         "fechaFin": f"{fecha_fin}T00:00:00.000Z",
         "fecha": f"{fecha_inicio[8:10]}/{fecha_inicio[5:7]}/{fecha_inicio[:4]} 00:00:00",
     }
-    respuesta = SESION.get(endpoint, params=parametros, verify=False, timeout=30)
-    respuesta.raise_for_status()
-    datos = respuesta.json()
-    return datos.get("items", [])
+    for intento in range(3):
+        try:
+            respuesta = SESION.get(endpoint, params=parametros, verify=False, timeout=30)
+            respuesta.raise_for_status()
+            return respuesta.json()["items"]
+        except (requests.RequestException, KeyError) as error:
+            if intento == 2:
+                raise
+            registro.warning("Reintentando consulta %s: %s", mrid, error)
+            time.sleep(2 ** intento)
 
 
 def _fecha_local_desde_loctimestamp(loctimestamp: str) -> str:
@@ -130,18 +136,21 @@ def cota_diaria_del_mes(mes_inicio: str, embalse: str) -> list[dict]:
     """Serie diaria (cota a medianoche local) de un mes para un embalse."""
     conf = EMBALSES[embalse]
     anio, mes = int(mes_inicio[:4]), int(mes_inicio[5:7])
-    # último día del mes
+    # Ampliar el l?mite un d?a evita que CELEC devuelva nula la ?ltima medianoche.
     mes_siguiente = f"{anio + (mes == 12):04d}-{(mes % 12) + 1:02d}-01"
-    items = _llamar_api(ENDPOINT_MENSUAL_H24, conf["mrid_cota"], mes_inicio, mes_siguiente)
+    items = _llamar_api(ENDPOINT_MENSUAL_H24, conf["mrid_cota"], mes_inicio, _dia_siguiente(mes_siguiente))
     filas = []
     for item in items:
         valor = item.get("valueedit")
         if valor is None:
             continue
+        fecha = _fecha_local_desde_loctimestamp(item["loctimestamp"])
+        if not mes_inicio <= fecha < mes_siguiente:
+            continue
         filas.append(
             {
                 "embalse": embalse,
-                "fecha": _fecha_local_desde_loctimestamp(item["loctimestamp"]),
+                "fecha": fecha,
                 "cota_msnm": round(float(valor), 2),
                 "mrid": conf["mrid_cota"],
             }

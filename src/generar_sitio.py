@@ -233,7 +233,10 @@ def generar() -> Path:
         zona = timezone.utc
     actualizado = datetime.now(zona).strftime("%Y-%m-%d %H:%M (hora Ecuador)")
 
+    from panel import panel
+
     df = cargar_datos()
+    interactivo = panel(df)
 
     # estado legible por máquinas (docs/estado.json)
     from alertas import escribir_estado
@@ -319,6 +322,7 @@ def generar() -> Path:
   <p class="actualizado">Última actualización: {_esc(actualizado)} · {n_mediciones} mediciones diarias · serie {_esc(rango)}</p>
 </header>
 <main>
+  {interactivo}
   <section>
     <h2>Principio del proyecto</h2>
     <p class="principio">Este sitio no afirma que exista desinformación. Superpone en una misma línea de
