@@ -49,42 +49,72 @@ h2{font-size:21px;letter-spacing:-.02em;margin-top:0}
 <p>La banda suma a la estimación los percentiles 10 y 90 de los errores históricos. La cobertura futura puede variar. No incluye lluvias futuras, caudales previstos ni maniobras de las centrales. No predice cortes de luz.</p>
 <div class="scr"><table><thead><tr><th>Fecha</th><th>Cota (m)</th><th>Rango (m)</th><th>Error medio absoluto (m)</th><th>Método</th></tr></thead><tbody id="pred"></tbody></table></div>
 </details></section>
+<style>
+#electricidad .layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(290px,1fr);gap:20px;align-items:start}
+#geo{display:block;width:100%;background:#f2f7fa;border-radius:14px}
+#geo path{cursor:pointer;stroke:#fff;stroke-width:1;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+#geo path.active,#geo path:hover,#geo path:focus{stroke:#102e40;stroke-width:2.5;outline:0}
+#geo text{pointer-events:none;text-anchor:middle;font-weight:650;fill:#103447;font-size:100px;paint-order:stroke;stroke:white;stroke-width:18px;stroke-linejoin:round}
+#keys span{display:inline-flex;align-items:center;gap:6px}
+#keys i{border:0;width:12px;height:12px;border-radius:3px;margin:0}
+#keys{margin:10px 0}
+#tip{display:block;min-height:32px;font-size:14px;padding:5px 0}
+#electricidad .read{padding:16px;background:#f5f8fa;border-radius:12px}
+#electricidad h3{margin:0 0 6px;line-height:1.25}
+#electricidad select{width:100%;min-width:0}
+#electricidad label{min-width:0}
+#electricidad [hidden]{display:none}
+#balance{display:block;font-size:28px;font-weight:700;font-variant-numeric:tabular-nums}
+#territory .track,#power .track{height:14px}
+#territory .track:last-child div{background:#cf7222}
+#ranking button{display:flex;justify-content:space-between;width:100%;gap:8px;align-items:center;font-size:14px;padding:6px 8px;margin:4px 0;border:0;background:#fff6ee;color:#973c1e}
+#ranking button[aria-current=true]{box-shadow:inset 0 0 0 2px #973c1e}
+#ranking button:hover{background:#ffe6ce}
+#ranking b{font-variant-numeric:tabular-nums}
+#electricidad .controls{margin:12px 0}
+#electricidad .note{margin:10px 0}
+@media(max-width:760px){#electricidad .layout{grid-template-columns:minmax(0,1fr);gap:8px}#electricidad .controls label{width:100%}}
+</style>
 <section class="panel" id="electricidad">
-<div class="controls"><h2>Capacidad y demanda eléctrica</h2><label>Territorio<select id="place"><option value="">Ecuador</option></select></label></div>
-<p id="scope" class="note"></p><div id="power" aria-live="polite"></div>
-<p id="context" class="note"></p>
-<p class="note">La potencia efectiva instalada no indica cuánta generación estaba disponible en un momento concreto. La red conecta varias provincias. La diferencia entre las barras no mide reservas ni riesgo de cortes.</p>
-<details><summary>Fuentes y cobertura</summary>
-<p><a href="https://www.cenace.gob.ec/wp-content/uploads/downloads/2026/04/Informe-Anual-2025_Parte-1-1.pdf#page=19">CENACE · Informe anual 2025</a>, sección 1.1.1 e información general. Potencia efectiva a diciembre y máxima demanda anual en bornes de generación.</p>
-<p><a href="https://arconel.gob.ec/wp-content/uploads/downloads/2025/04/Estadistica2024_abr.pdf#page=49">ARCONEL · Estadística 2024</a>, tablas 36 y 118. Potencia por ubicación de las centrales y energía facturada del servicio público de energía eléctrica, sin alumbrado público general. La media se obtiene dividiendo los MWh por las 8.784 horas del año bisiesto. No equivale al pico de demanda. No se verificaron ambas series por cantón.</p>
-</details></section>
+<h2>¿Dónde supera el consumo medio a la capacidad local?</h2>
+<p class="note">En 2025 ocurrió en 7 de las 24 provincias. La red permite recibir electricidad de otros territorios. Una brecha local no demuestra que faltó suministro.</p>
+<div class="controls">
+<div class="row"><button id="byProvince" aria-pressed="true">Provincias</button><button id="byCanton" aria-pressed="false">Cantones</button></div>
+<label>Provincia<select id="place"></select></label>
+<label id="cantonLabel" hidden>Cantón<select id="canton"></select></label>
+</div>
+<div class="layout">
+<div>
+<div id="keys" class="legend"></div>
+<svg id="geo" aria-label="Mapa interactivo de Ecuador" role="group"></svg>
+<output id="tip"></output>
+<p id="mapCaption" class="note"></p>
+</div>
+<div>
+<div class="read" aria-live="polite">
+<h3 id="regionTitle"></h3>
+<span id="scope" class="note"></span><output id="balance"></output>
+<div id="territory"></div><p id="context" class="note"></p>
+</div>
+<div id="negative"><h3 style="margin-top:18px">Brechas locales en 2025</h3><div id="ranking"></div></div>
+</div></div>
+<details><summary>Cómo leer el mapa y consultar las fuentes</summary>
+<p><a href="https://arconel.gob.ec/wp-content/uploads/downloads/2026/03/Estadistica2025.pdf#page=35">ARCONEL · Estadística 2025</a>, figura 29 y tabla 9. Se resta a la potencia efectiva instalada el consumo anual en MWh dividido entre 8.760 horas. Este promedio no mide la demanda máxima ni la generación disponible. Las cifras nacionales de CENACE tienen otra cobertura.</p>
+<p><a href="https://www.arcgis.com/home/item.html?id=6bfa6b393af64bc38533b8827ea4cdf9">GeoSISDAT · Centrales</a>. Se suman los MW efectivos de centrales marcadas como activas por provincia y cantón, excluyendo las interconexiones internacionales. El catastro es independiente del informe anual. La ausencia de registro no equivale a cero.</p>
+<p>Cartografía adaptada de <a href="https://www.geoboundaries.org/api/current/gbOpen/ECU/ADM2/">geoBoundaries · Ecuador ADM2, 2019</a> (<a href="https://creativecommons.org/licenses/by/3.0/igo/">CC BY 3.0 IGO</a>). Límites simplificados, 221 cantones históricos. Las tres áreas sin delimitación cantonal se omiten en el detalle. No refleja divisiones posteriores. Galápagos se muestra a otra escala.</p>
+</details>
+</section>
+<section class="panel" id="nacional">
+<div class="controls"><h2>Demanda máxima de Ecuador</h2><label>Período de 2025<select id="month"><option value="0">Todo el año</option></select></label></div>
+<div id="power" aria-live="polite"></div>
+<p id="energyNote" class="note"></p>
+<p class="note">El mes solo cambia la demanda nacional. La capacidad de diciembre se mantiene fija como referencia. No representa la potencia disponible en cada mes ni la reserva operativa. <a href="https://www.cenace.gob.ec/wp-content/uploads/downloads/2026/04/Informe-Anual-2025_Parte-1-1.pdf#page=46">CENACE 2025 · Tabla 1.8 y sección 1.1.1</a>.</p>
+</section>
+<script src="geografia.js"></script>
+<script src="territorios.js"></script>
 <script>
 (() => {
 const data = __SERIES__;
-const provinces = [["Azuay",2069.09,935.02],
-["Bolívar",8,75.39],
-["Cañar",90.93,200.98],
-["Carchi",6.17,90.85],
-["Chimborazo",16.04,315.03],
-["Cotopaxi",47.07,465.91],
-["El Oro",262.09,1023.7],
-["Esmeraldas",219.22,505.29],
-["Galápagos",32.1,69.99],
-["Guayas",1134.2,8129],
-["Imbabura",104.9,340.19],
-["Loja",88.77,273.04],
-["Los Ríos",96.7,674.35],
-["Manabí",191.01,1606.59],
-["Morona Santiago",157.15,88.78],
-["Napo",1594.76,97.5],
-["Orellana",582.56,146.87],
-["Pastaza",51.24,68.63],
-["Pichincha",353.34,3670.95],
-["Santa Elena",105.03,487.02],
-["Santo Domingo de los Tsáchilas",204,485.83],
-["Sucumbíos",488.49,510.42],
-["Tungurahua",479.56,464.93],
-["Zamora Chinchipe",213,697.64]];
 const el = id => document.getElementById(id);
 const num = x => x.toLocaleString('es-EC',{minimumFractionDigits:2,maximumFractionDigits:2});
 const day = 86400000;
@@ -156,18 +186,5 @@ function draw(){
 el('days').onchange=el('horizon').onchange=draw;
 new ResizeObserver(draw).observe(el('plot'));
 draw();
-for(const [name] of provinces) el('place').add(new Option(name,name));
-function power(){
-  const p=provinces.find(row=>row[0]===el('place').value);
-  const cap=p?p[1]:7707.31, demand=p?p[2]*1000/8784:5110.08;
-  el('scope').textContent=p?p[0]+' · 2024 · ARCONEL · Referencia anual':'Ecuador · 2025 · CENACE · Referencia anual';
-  function bar(label,v){
-    return '<div class="row"><span>'+label+'</span><b>'+num(v)+' MW</b></div><div class="track"><div style="width:'+100*v/Math.max(cap,demand)+'%"></div></div>';
-  }
-  el('power').innerHTML=bar('Potencia efectiva instalada',cap)+bar(p?'Consumo medio facturado':'Demanda máxima anual',demand);
-  el('context').textContent=p?'Media equivalente a '+num(p[2])+' GWh facturados en 2024. No hay un pico provincial comparable en esta fuente.':'Selecciona una de las 24 provincias para consultar capacidad y consumo medio de 2024.';
-}
-el('place').onchange=power;
-power();
 })();
 </script>
