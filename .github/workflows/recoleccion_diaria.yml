@@ -111,21 +111,12 @@ jobs:
           endpoint="repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?name=github-pages"
           for espera in 0 1 2 4 8 15 30; do
             sleep "$espera"
-            if gh api "$endpoint" --jq '.artifacts[] | select(.expired == false) | .id' | grep -qE '^[0-9]+ en GitHub Pages
-        id: desplegar
-        uses: actions/deploy-pages@v5
-; then
+            if gh api "$endpoint" --jq '.artifacts[] | select(.expired == false) | .id' | grep -qE '^[0-9]+$'; then
               exit 0
             fi
-            sleep "$espera"
           done
-          gh api "$endpoint" --jq '.artifacts[] | select(.expired == false) | .id' | grep -qE '^[0-9]+ en GitHub Pages
-        id: desplegar
-        uses: actions/deploy-pages@v5
- || {
-            echo "::error::GitHub no confirmó la disponibilidad de github-pages en un minuto."
-            exit 1
-          }
+          echo "::error::GitHub no confirmó la disponibilidad de github-pages en un minuto."
+          exit 1
 
       - name: Desplegar en GitHub Pages
         id: desplegar
