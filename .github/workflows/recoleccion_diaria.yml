@@ -1,9 +1,9 @@
-name: Recolección diaria y publicación
+name: Recolección semanal y publicación
 
 on:
   schedule:
-    # 12:00 UTC = 07:00 hora Ecuador (UTC-5), tras cerrar el día local
-    - cron: "0 12 * * *"
+    # Lunes, 12:00 UTC = 07:00 hora Ecuador (UTC-5), tras cerrar el día local
+    - cron: "0 12 * * 1"
   workflow_dispatch:
     inputs:
       modo:
@@ -72,7 +72,7 @@ jobs:
           if git diff --cached --quiet; then
             echo "Sin cambios nuevos; el día ya fue recolectado."
           else
-            git commit -m "Actualizo cotas, figuras y sitio tras la recolección diaria"
+            git commit -m "Actualizo cotas, figuras y sitio tras la recolección semanal"
             git push
           fi
 
@@ -82,6 +82,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
+      contents: read
       actions: read     # consultar los artefactos de esta ejecución
       pages: write      # despliegue del artefacto de Pages
       id-token: write   # token efímero de OIDC exigido por deploy-pages
@@ -92,6 +93,8 @@ jobs:
       - name: Checkout del repositorio
         uses: actions/checkout@v7
         with:
+          # Publicar el commit recién generado por recolectar.
+          ref: ${{ github.ref }}
           # este trabajo no hace push: no persisto credenciales en el runner
           persist-credentials: false
 
