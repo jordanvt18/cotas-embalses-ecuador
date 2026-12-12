@@ -186,5 +186,6 @@ function draw(){
 el('days').onchange=el('horizon').onchange=draw;
 new ResizeObserver(draw).observe(el('plot'));
 draw();
+resumen(data, name => {active=name; draw()});
 })();
 </script>

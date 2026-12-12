@@ -1,0 +1,109 @@
+html{scroll-padding-top:68px}
+html body{--tinta:#132e42;--acento:#006b69;--linea:#d7e2e6;background:#f2f6f7;font-family:"Segoe UI",system-ui,sans-serif;font-size:15px;color:var(--tinta);font-variant-numeric:tabular-nums}
+body header{position:relative;padding:30px 0 40px;background:linear-gradient(112deg,#0b2439 25%,#0c4352 100%);overflow:hidden}
+.ancho,body main{width:min(1140px,92%);padding:0;margin:auto;position:relative}
+#relieve{position:absolute;right:0;top:0;width:60%;height:100%;opacity:.35;mask-image:linear-gradient(90deg,transparent,#000)}
+.marca,.rotulo{display:flex;gap:12px;align-items:center;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.13em;color:#006560}
+.marca{color:#a0ebdf}
+.marca span{opacity:.55}
+header h1{margin:11px 0 4px;font-size:clamp(29px,3.7vw,46px);line-height:1.12;letter-spacing:-.038em}
+.subtitulo{color:#c6dbe5;font-size:16px;margin-top:10px}
+button,input,select{font:inherit;color:inherit}
+button,select{cursor:pointer}
+#inicio button{position:absolute;right:0;top:41%;font-weight:600;border:1px solid #8bc3c4;background:#0c3445;color:white;padding:10px 17px;border-radius:7px}
+#inicio button:hover{background:#136062}
+nav{position:sticky;top:0;z-index:5;background:white;box-shadow:0 1px 0 var(--linea)}
+nav .ancho{display:flex;gap:30px;overflow-x:auto;scrollbar-width:thin}
+nav a{text-decoration:none;white-space:nowrap;font-size:14px;color:#475f72;font-weight:600;padding:14px 0 12px;border-bottom:3px solid transparent}
+nav a[aria-current=location],nav a:hover{color:#006560;border-color:#00867d}
+#resumen{margin-top:30px}
+.linea{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+#resumen h2,body main section h2{font-weight:650;font-size:clamp(21px,2vw,26px);padding:0;border:0;line-height:1.25;letter-spacing:-.025em}
+#resumen h2{margin:0}
+#roles{padding:4px;background:#e0e9ed;border-radius:9px;display:inline-flex;gap:2px}
+#roles button{padding:7px 14px;border-radius:6px;background:none;border:0;font-weight:600;font-size:14px}
+#roles button[aria-pressed=true]{background:#113c51;color:white;box-shadow:0 1px 3px #122b4226}
+#corte,.nota,.fuentes,.mini,.banda{font-size:13px;color:#506779}
+#corte{margin:6px 0 18px}
+#aviso{padding:12px;border-left:4px solid #ae560e;background:#fff1da;margin:10px 0}
+#tarjetas,.decision{display:grid;gap:16px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.ficha,.decision article,body main section{background:white;border:1px solid var(--linea);border-radius:14px;box-shadow:0 3px 6px #12344a04}
+.ficha{padding:18px 20px 16px;text-align:left;transition:border-color .15s,box-shadow .15s}
+.ficha:hover{border-color:#13867f;box-shadow:0 3px 12px #12344a12}
+.ficha b{font-size:18px}
+.badge{font-size:12px;font-weight:650;color:#006358;background:#dcf3ed;border-radius:5px;padding:3px 9px}
+.atencion .badge{background:#ffeadf;color:#9e3716}
+.ficha strong{font-size:clamp(26px,2.4vw,33px);letter-spacing:-.035em;display:inline-block;margin:10px 10px 0 0}
+.ficha small{font-size:16px;font-weight:500;color:#536679}
+.delta{font-size:13px;display:inline-block;color:#39586d}
+.ficha svg{width:100%;height:44px;display:block;margin:10px 0 7px;color:#04847a}
+.atencion svg{color:#c05220}
+.mini{font-size:12px}
+.banda{display:block;border-top:1px solid #e2eaed;padding-top:10px;margin-top:10px;font-size:12px}
+.decision{grid-template-columns:1fr 1fr;margin-top:16px}
+.decision article{padding:22px 24px;min-width:0}
+.decision article:first-child{background:#10344a;color:#f4fafc;border:0}
+.decision article:first-child .rotulo,.decision article:first-child a{color:#8ce2d4}
+.decision h3{font-size:21px;line-height:1.25;letter-spacing:-.02em;margin:10px 0}
+.decision p{margin:10px 0 14px}
+.decision a{font-weight:650;text-decoration:none;font-size:14px}
+.decision a:hover{text-decoration:underline}
+#accion{padding-top:14px;border-top:1px solid #386073;color:#d6e7ed}
+#publicPanel label{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.decision input,.decision select{border:1px solid #becfd8;background:white;border-radius:6px;padding:7px 10px;max-width:100%;font-size:14px}
+.decision label{font-size:13px;font-weight:600;color:#435c6e}
+#params{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#params input{display:block;width:100%;margin-top:4px}
+#resultado{display:block;padding:10px;margin:12px 0 0;background:#e4f4f0;border-radius:7px;color:#07594f;font-weight:600}
+.fuentes{margin:14px 0 26px}
+#archivo{margin:28px 0}
+#archivo>summary{font-size:19px;font-weight:600;padding:14px 20px;border:1px solid var(--linea);border-radius:10px;background:white}
+#archivo section{padding:24px}
+#archivo section h2{font-size:19px}
+#resumen [hidden],#printOnly{display:none}
+body main .panel{padding:clamp(16px,2.8vw,30px)}
+body main .panel h2{margin:0}
+#electricidad .read{padding:20px}
+#niveles #metrics div{padding:14px 18px}
+#names button,#electricidad button{font-size:14px}
+:focus-visible{outline:3px solid #d38b26;outline-offset:3px}
+@media(max-width:900px){
+ #tarjetas{gap:9px}.ficha{padding:12px}.decision{grid-template-columns:1fr}
+ .ficha .linea{gap:4px}.marca,.rotulo{font-size:11px}
+}
+@media(max-width:760px){
+ .ancho,body main{width:93%}
+ body header{padding:20px 0}
+ .marca{gap:6px;letter-spacing:.09em}
+ #inicio button{position:relative;padding:6px 10px;margin-top:14px;font-size:13px}
+ .subtitulo{font-size:14px}
+ nav .ancho{gap:17px}nav a{font-size:13px}
+ #resumen{margin-top:20px}
+ #roles{width:100%}#roles button{flex:1;padding:7px}
+ #tarjetas{grid-template-columns:1fr}
+ .ficha{position:relative;padding:12px 16px}
+ .ficha strong{display:block;margin:2px 0 0}
+ .ficha svg{position:absolute;right:16px;top:39px;width:39%;height:33px}
+ .mini{position:absolute;right:16px;top:79px;font-size:11px}
+ .mini span:last-child{display:none}
+ .decision article{padding:18px}.decision h3{font-size:19px}
+ .banda{margin-top:7px;padding-top:7px}
+ #params{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media print{
+ @page{size:A4;margin:13mm}
+ body,html body{background:white;color:#122e42;font-size:10pt}
+ nav,#relieve,#inicio button,#roles button[aria-pressed=false],main>section,#archivo,footer,.decision a,#explorar,#mapLink,main>style{display:none!important}
+ body header,.decision article:first-child,#roles button[aria-pressed=true]{background:white;color:#122e42;padding:0}
+ .marca,.subtitulo,#accion,.decision article:first-child .rotulo{color:#124357}
+ .ancho,body main{width:100%}
+ #tarjetas{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .decision{grid-template-columns:1fr 1fr}
+ .decision article,.decision article:first-child{border:1px solid #ccdadd;padding:12px}
+ #printOnly{display:block;font-size:9pt}
+ .ficha,.decision article{break-inside:avoid;box-shadow:none}
+ .ficha{padding:10px}.ficha svg,.mini{position:static;width:100%}
+ .ficha strong{font-size:17pt}
+ .ficha .linea{font-size:9pt}.decision h3{font-size:14pt}
+ #params input{padding:4px}
+}

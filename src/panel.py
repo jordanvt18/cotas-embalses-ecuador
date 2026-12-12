@@ -52,10 +52,10 @@ def panel(df):
             tabla[nombre + "_distancia_a_critico"] = s - c["cota_critica"]
         datos[nombre] = {
             "serie": [[d.date().isoformat(), float(v)] for d, v in s.dropna().items()][-366:],
+            "min": c["cota_min"], "max": c["cota_max"], "critica": c.get("cota_critica"),
             "futuro": pronostico(s)
         }
     ARCHIVO_COTAS_PROCESADAS.parent.mkdir(exist_ok=True, parents=True)
     tabla.round(2).to_csv(ARCHIVO_COTAS_PROCESADAS, lineterminator="\n")
     plantilla = Path(__file__).with_name("panel.html").read_text(encoding="utf-8")
     return plantilla.replace("__SERIES__", json.dumps(datos, allow_nan=False))
-

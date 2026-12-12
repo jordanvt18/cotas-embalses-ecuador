@@ -1,0 +1,59 @@
+<header id="inicio">
+  <svg id="relieve" viewBox="0 0 660 250" aria-hidden="true" preserveAspectRatio="xMidYMid slice"></svg>
+  <div class="ancho">
+    <div class="marca"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+      <path d="M2 18 11 4l6 9 5-6 8 11M2 22q7-4 14 0t14 0M2 27q7-4 14 0t14 0" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+    </svg>Ecuador <span> / </span> Monitoreo energético</div>
+    <h1>Embalses y sistema eléctrico</h1>
+    <div class="subtitulo">Cascada del Paute · Mazar, Amaluza y Sopladora</div>
+    <button id="printBrief" type="button">Imprimir informe ↗</button>
+  </div>
+</header>
+<nav aria-label="Secciones del tablero"><div class="ancho">
+  <a href="#resumen">Resumen</a><a href="#niveles">Embalses</a><a href="#electricidad">Mapa</a>
+  <a href="#nacional">Demanda</a><a href="#archivo">Datos</a>
+</div></nav>
+<main>
+<div id="resumen">
+  <div class="linea"><h2>Resumen ejecutivo</h2>
+    <div id="roles" role="group" aria-label="Perspectiva del informe">
+      <button id="publico" aria-pressed="true">Sector público</button>
+      <button id="privado" aria-pressed="false">Sector privado</button>
+    </div>
+  </div>
+  <p id="corte"></p>
+  <div id="aviso" role="status" hidden></div>
+  <div id="tarjetas"></div>
+  <div class="decision">
+    <article><div class="rotulo" id="enfoque"></div>
+      <h3 id="titular"></h3>
+      <p id="lectura"></p>
+      <p id="accion"></p>
+      <a id="explorar" href="#niveles">Revisar serie y pronóstico →</a>
+    </article>
+    <article id="publicPanel">
+      <div class="rotulo">Planificación territorial · 2025</div>
+      <h3>¿Qué revisar con la distribuidora?</h3>
+      <label>Provincia para el informe<select id="zona"></select></label>
+      <p id="saldoZona"></p><p id="pasoZona"></p>
+      <a href="#electricidad" id="mapLink">Comparar las 24 provincias →</a>
+    </article>
+    <article id="businessPanel" hidden>
+      <div class="rotulo">Continuidad operativa · Simulación</div>
+      <h3>¿Cuánta energía quedaría sin cubrir?</h3>
+      <div id="params">
+        <label>Carga crítica (kW)<input id="load" type="number" min="0" step="any" placeholder="Ej. 100"></label>
+        <label>Duración (h)<input id="hours" type="number" min="0" step="any" placeholder="Ej. 4"></label>
+        <label>Respaldo (kW)<input id="backup" type="number" min="0" step="any" placeholder="Ej. 60"></label>
+        <label>Autonomía (h)<input id="runtime" type="number" min="0" step="any" placeholder="Ej. 2"></label>
+      </div>
+      <output id="resultado" aria-live="polite"></output>
+      <p class="nota">Supone carga constante y respaldo desde el inicio. El escenario lo define tu equipo. Los valores se procesan en este dispositivo.</p>
+    </article>
+  </div>
+  <div class="fuentes">Cotas diarias de <a href="https://generacioncsr.celec.gob.ec/graficasproduccion/">CELEC SUR</a> ·
+    <a href="https://arconel.gob.ec/wp-content/uploads/downloads/2026/03/Estadistica2025.pdf#page=35">ARCONEL 2025</a> ·
+    <a href="https://www.cenace.gob.ec/wp-content/uploads/downloads/2026/04/Informe-Anual-2025_Parte-1-1.pdf#page=46">CENACE 2025</a>.
+    Las cotas y la capacidad instalada no permiten predecir cortes ni confirmar disponibilidad de energía.</div>
+  <div id="printOnly">Informe generado desde jordanvt18.github.io/cotas-embalses-ecuador/ · <span id="printDate"></span></div>
+</div>

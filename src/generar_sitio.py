@@ -170,7 +170,14 @@ def seccion_generacion() -> str:
     if not ARCHIVO_GENERACION.exists():
         return ""
     generacion = pd.read_csv(ARCHIVO_GENERACION)
-    fila = generacion[generacion["periodo"] == "dia"].sort_values("fecha_consulta").iloc[-1]
+    diarias = generacion[generacion["periodo"] == "dia"].sort_values("fecha_consulta")
+    if diarias.empty:
+        return ""
+    fila = diarias.iloc[-1]
+
+    def formato(valor, patron):
+        return "Sin dato" if pd.isna(valor) else format(valor, patron)
+
     porcentajes = [
         ("Hidroeléctrica", fila["hidroelectrica_pct"]),
         ("Térmica", fila["termica_pct"]),
@@ -179,18 +186,17 @@ def seccion_generacion() -> str:
         ("Exportación", fila["exportacion_pct"]),
     ]
     barras = "".join(
-        f"<tr><th>{_esc(nombre)}</th><td>{valor:.2f}%</td></tr>" for nombre, valor in porcentajes
+        f"<tr><th>{_esc(nombre)}</th><td>{formato(valor, '.2f') + '%' if pd.notna(valor) else 'Sin dato'}</td></tr>" for nombre, valor in porcentajes
     )
     plantas = "".join(
-        f"<tr><th>{_esc(nombre)}</th><td>{fila[f'{clave}_tablero']:.0f}</td></tr>"
+        f"<tr><th>{_esc(nombre)}</th><td>{formato(fila[clave + '_tablero'], '.0f')}</td></tr>"
         for nombre, clave in (("Mazar", "mazar"), ("Paute (Molino)", "paute"), ("Sopladora", "sopladora"))
     )
     return f"""
   <section>
     <h2>Contexto de generación eléctrica nacional (CENACE)</h2>
     <p>Composición porcentual del día según el <a href="https://www.cenace.gob.ec/info-operativa/InformacionOperativa.htm" target="_blank" rel="noopener">tablero de Información Operativa de CENACE</a>,
-    recolectada diariamente. La caída de la participación hidroeléctrica frente a la térmica es el
-    contexto eléctrico inmediato de unas cotas descendentes.</p>
+    recolectada diariamente.</p>
     <div class="rejilla">
       <table><thead><tr><th colspan="2">Composición del día</th></tr></thead><tbody>{barras}</tbody></table>
       <table><thead><tr><th colspan="2">Cascada del Paute (valor del tablero)</th></tr></thead><tbody>{plantas}</tbody></table>
@@ -269,12 +275,13 @@ def generar() -> Path:
         for figura in sorted(DIR_FIGURAS.glob("*.png"))
     )
 
+    resumen = Path(__file__).with_name("resumen.html").read_text(encoding="utf-8")
     documento = f"""<!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cotas de embalses hidroeléctricos del Ecuador · Monitoreo ciudadano</title>
+<title>Embalses y sistema eléctrico · Ecuador</title>
 <style>
   :root {{ --tinta:#1a2332; --suave:#5a6b82; --linea:#dde3ec; --fondo:#f7f9fc; --acento:#1565c0; }}
   * {{ box-sizing:border-box; }}
@@ -313,16 +320,15 @@ def generar() -> Path:
            padding:.55rem 1rem; border-radius:6px; font-size:.9rem; }}
   details summary {{ cursor:pointer; color:var(--acento); margin:.4rem 0; }}
 </style>
+<link rel="stylesheet" href="ejecutivo.css">
+<script src="resumen.js"></script>
 </head>
 <body>
-<header>
-  <h1>Cotas de embalses hidroeléctricos del Ecuador</h1>
-  <p>Monitoreo ciudadano, objetivo y reproducible de los embalses Mazar, Amaluza y Sopladora
-     (cascada del río Paute, CELEC SUR) frente a sus umbrales operativos de referencia.</p>
-  <p class="actualizado">Última actualización: {_esc(actualizado)} · {n_mediciones} mediciones diarias · serie {_esc(rango)}</p>
-</header>
-<main>
+{resumen}
   {interactivo}
+  <details id="archivo">
+    <summary>Datos, fuentes y método</summary>
+    <p>Actualización del sitio · {_esc(actualizado)} · {n_mediciones} mediciones · {_esc(rango)}</p>
   <section>
     <h2>Principio del proyecto</h2>
     <p class="principio">Este sitio no afirma que exista desinformación. Superpone en una misma línea de
@@ -381,6 +387,7 @@ def generar() -> Path:
     <p class="actualizado">El registro de comunicados oficiales y su cruce con cotas se mantienen en el repositorio
     (data/comunicados/ y notebooks 03–04).</p>
   </section>
+  </details>
 </main>
 <footer>
   Datos: CELEC SUR (fuente pública oficial) · Código: licencia MIT ·
