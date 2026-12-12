@@ -1,6 +1,6 @@
 # Cotas de embalses hidroeléctricos del Ecuador · Monitoreo ciudadano de datos oficiales
 
-[![Recolección diaria](https://github.com/jordanvt18/cotas-embalses-ecuador/actions/workflows/recoleccion_diaria.yml/badge.svg)](../../actions)
+[![Recolección semanal](https://github.com/jordanvt18/cotas-embalses-ecuador/actions/workflows/recoleccion_diaria.yml/badge.svg)](../../actions)
 [![Sitio publicado](https://img.shields.io/badge/sitio-GitHub%20Pages-1565c0)](https://jordanvt18.github.io/cotas-embalses-ecuador/)
 
 Monitoreo **objetivo, reproducible y automatizado** de las cotas (niveles, en
@@ -88,7 +88,7 @@ apagones; y pasó hasta 31 días consecutivos sobre su máxima declarada en
 ### Endpoints públicos para terceros
 
 - **`estado.json`** — estado factual por embalse (banderas, distancias a
-  umbrales, margen de cercanía) actualizado a diario, consumible por
+  umbrales, margen de cercanía) actualizado semanalmente, consumible por
   cualquier sistema de monitoreo, bot o tablero institucional:
   `https://jordanvt18.github.io/cotas-embalses-ecuador/estado.json`
 - **Factsheets trimestrales** — una página imprimible por trimestre con los
@@ -147,7 +147,7 @@ historial del commit registra el cambio.
 ```bash
 pip install -r requirements.txt
 
-python src/scraper.py diario              # recolecta el mes en curso (lo que usa GitHub Actions)
+python src/scraper.py diario              # consulta los meses que cubren la última semana
 python src/scraper.py backfill            # reconstruye la historia (desde 2022-01-01)
 python src/scraper.py backfill --desde 2025-01-01
 python src/visualizacion.py               # regenera las figuras de reports/figures/
@@ -159,8 +159,8 @@ jupyter lab notebooks/                    # análisis CRISP-DM completo
 
 ## Automatización y sitio público
 
-Un workflow de GitHub Actions corre a diario (12:00 UTC = 07:00 Ecuador):
-ejecuta el scraper en modo diario, regenera las figuras y el sitio web, hace
+Un workflow de GitHub Actions corre cada lunes (12:00 UTC = 07:00 Ecuador):
+ejecuta el scraper en modo `diario` para conservar la serie diaria, regenera las figuras y el sitio web, hace
 commit del CSV actualizado y **publica el sitio en GitHub Pages**. Cada fila
 del CSV lleva su `fecha_consulta` (UTC), de modo que la historia de git
 permite auditoría completa: qué dato se obtuvo, cuándo y con qué versión del
@@ -183,7 +183,7 @@ Dependabot semanal para las acciones, timeouts acotados y sin secretos en
 logs.
 
 **Respaldo en web.archive.org (opcional pero recomendado):** el *Save Page
-Now* anónimo devuelve 401 desde 2024. Para que el archivado diario sea fiable,
+Now* anónimo devuelve 401 desde 2024. Para que el archivado semanal sea fiable,
 crea claves gratuitas en [archive.org/account/s3.php](https://archive.org/account/s3.php)
 y configúralas como *secrets* del repositorio: `ARCHIVE_S3_ACCESS` y
 `ARCHIVE_S3_SECRET`. Sin ellas, cada intento anónimo y su resultado quedan
@@ -205,7 +205,7 @@ marca esas fechas sobre la serie y el notebook 03 produce la tabla
 
 - **robots.txt:** celec.gob.ec y cenace.gob.ec usan el estándar WordPress que
   solo restringe `/wp-admin/`; el acceso general está permitido.
-- **Carga del servidor:** 3 peticiones diarias (una por embalse) con pausas
+- **Carga del servidor:** 3 peticiones semanales de cotas (6 si la semana cruza de mes) con pausas
   de cortesía; equivalente a un usuario humano consultando el tablero.
 - **Datos públicos:** la API no requiere autenticación y alimenta una página
   pública; se usa la misma vía que cualquier navegador al visitar el tablero.
