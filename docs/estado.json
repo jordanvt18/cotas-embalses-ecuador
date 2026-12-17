@@ -1,14 +1,14 @@
 {
   "proyecto": "cotas-embalses-ecuador",
   "principio": "Banderas factuales contra umbrales declarados; sin valoraciones.",
-  "generado_en": "2026-12-16T15:51:48-05:00",
+  "generado_en": "2026-12-17T12:44:26-05:00",
   "zona_horaria": "America/Guayaquil",
   "margen_cercania_m": 2.0,
   "embalses": [
     {
       "embalse": "Mazar",
-      "fecha_lectura": "2026-12-15",
-      "cota_msnm": 2128.2,
+      "fecha_lectura": "2026-12-16",
+      "cota_msnm": 2127.47,
       "estados": [
         "dentro_de_banda"
       ],
@@ -18,17 +18,17 @@
         "cota_max": 2153.0
       },
       "distancias_m": {
-        "a_minimo": 30.2,
-        "a_maximo": 24.8,
-        "a_critico": 13.2
+        "a_minimo": 29.47,
+        "a_maximo": 25.53,
+        "a_critico": 12.47
       },
       "mrid": 30031,
       "fuente": "https://generacioncsr.celec.gob.ec/graficasproduccion/"
     },
     {
       "embalse": "Amaluza",
-      "fecha_lectura": "2026-12-15",
-      "cota_msnm": 1972.15,
+      "fecha_lectura": "2026-12-16",
+      "cota_msnm": 1974.59,
       "estados": [
         "bajo_minimo"
       ],
@@ -37,16 +37,16 @@
         "cota_max": 1991.0
       },
       "distancias_m": {
-        "a_minimo": -2.85,
-        "a_maximo": 18.85
+        "a_minimo": -0.41,
+        "a_maximo": 16.41
       },
       "mrid": 24019,
       "fuente": "https://generacioncsr.celec.gob.ec/graficasproduccion/"
     },
     {
       "embalse": "Sopladora",
-      "fecha_lectura": "2026-12-15",
-      "cota_msnm": 1315.85,
+      "fecha_lectura": "2026-12-16",
+      "cota_msnm": 1315.13,
       "estados": [
         "dentro_de_banda"
       ],
@@ -55,8 +55,8 @@
         "cota_max": 1318.0
       },
       "distancias_m": {
-        "a_minimo": 3.85,
-        "a_maximo": 2.15
+        "a_minimo": 3.13,
+        "a_maximo": 2.87
       },
       "mrid": 90919,
       "fuente": "https://generacioncsr.celec.gob.ec/graficasproduccion/"
