@@ -506,3 +506,7 @@
 2026-12-17T17:44:15.559887+00:00	HTTP_401	https://generacioncsr.celec.gob.ec:8443/ords/csr/sardomcsr/pointValuesMesH24?mrid=30031&fechaInicio=2026-12-01T00:00:00.000Z&fechaFin=2026-12-02T00:00:00.000Z	
 2026-12-17T17:44:17.634529+00:00	HTTP_401	https://generacioncsr.celec.gob.ec:8443/ords/csr/sardomcsr/pointValuesMesH24?mrid=24019&fechaInicio=2026-12-01T00:00:00.000Z&fechaFin=2026-12-02T00:00:00.000Z	
 2026-12-17T17:44:19.710096+00:00	HTTP_401	https://generacioncsr.celec.gob.ec:8443/ords/csr/sardomcsr/pointValuesMesH24?mrid=90919&fechaInicio=2026-12-01T00:00:00.000Z&fechaFin=2026-12-02T00:00:00.000Z	
+2026-12-18T17:28:37.979026+00:00	HTTP_401	https://generacioncsr.celec.gob.ec/graficasproduccion/	
+2026-12-18T17:28:38.090828+00:00	HTTP_401	https://generacioncsr.celec.gob.ec:8443/ords/csr/sardomcsr/pointValuesMesH24?mrid=30031&fechaInicio=2026-12-01T00:00:00.000Z&fechaFin=2026-12-02T00:00:00.000Z	
+2026-12-18T17:28:40.119290+00:00	HTTP_401	https://generacioncsr.celec.gob.ec:8443/ords/csr/sardomcsr/pointValuesMesH24?mrid=24019&fechaInicio=2026-12-01T00:00:00.000Z&fechaFin=2026-12-02T00:00:00.000Z	
+2026-12-18T17:28:42.146765+00:00	HTTP_401	https://generacioncsr.celec.gob.ec:8443/ords/csr/sardomcsr/pointValuesMesH24?mrid=90919&fechaInicio=2026-12-01T00:00:00.000Z&fechaFin=2026-12-02T00:00:00.000Z	
